@@ -1,38 +1,31 @@
-{{-- File: resources/views/categories/edit.blade.php --}}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Kategori</title>
-    <style>
-        body { font-family: sans-serif; margin: 40px; max-width: 500px; }
-        label { display: block; margin-top: 12px; font-weight: bold; }
-        input, textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
-        .error { color: #b91c1c; font-size: 14px; margin-top: 4px; }
-        .btn { margin-top: 20px; padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    </style>
-</head>
-<body>
-    <h1>Edit Kategori</h1>
-    <p><a href="{{ route('categories.index') }}">&larr; Kembali ke daftar kategori</a></p>
+@extends('layouts.app')
 
-    <form action="{{ route('categories.update', $category['id']) }}" method="POST">
-        @csrf
-        @method('PUT')
+@section('title', 'Edit Kategori')
 
-        <label for="nama_kategori">Nama Kategori</label>
-        <input type="text" name="nama_kategori" id="nama_kategori" value="{{ old('nama_kategori', $category['nama_kategori']) }}">
-        @error('nama_kategori')
-            <div class="error">{{ $message }}</div>
-        @enderror
+@section('content')
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="margin: 0;">Edit Kategori</h1>
+        <a href="{{ route('categories.index') }}" class="btn btn-secondary">&larr; Kembali ke Daftar</a>
+    </div>
 
-        <label for="deskripsi">Deskripsi (opsional)</label>
-        <textarea name="deskripsi" id="deskripsi" rows="4">{{ old('deskripsi', $category['deskripsi']) }}</textarea>
-        @error('deskripsi')
-            <div class="error">{{ $message }}</div>
-        @enderror
+    <div style="background: #fff; padding: 32px; border-radius: 8px; border: 1px solid #e5e7eb; max-width: 600px;">
+        <form action="{{ route('categories.update', $category['id']) }}" method="POST">
+            @csrf
+            @method('PUT')
 
-        <button type="submit" class="btn">Perbarui</button>
-    </form>
-</body>
-</html>
+            <div style="margin-bottom: 16px;">
+                <label for="nama_kategori">Nama Kategori</label>
+                <input type="text" name="nama_kategori" id="nama_kategori" value="{{ old('nama_kategori', $category['nama_kategori']) }}">
+                @error('nama_kategori') <div class="error">{{ $message }}</div> @enderror
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label for="deskripsi">Deskripsi (Opsional)</label>
+                <textarea name="deskripsi" id="deskripsi" rows="4" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: inherit; resize: vertical;">{{ old('deskripsi', $category['deskripsi']) }}</textarea>
+                @error('deskripsi') <div class="error">{{ $message }}</div> @enderror
+            </div>
+
+            <button type="submit" class="btn">Perbarui Kategori</button>
+        </form>
+    </div>
+@endsection

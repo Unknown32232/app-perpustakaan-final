@@ -117,7 +117,7 @@ class LoanController extends Controller
         DB::transaction(function () use ($loan, $loans) {
             $loans->returnLoan($loan);        // kembalikan stok kalau belum dikembalikan
             $loan->loanItems()->delete();
-            $loan->delete();
+            $loan->delete(); 
         });
 
         return redirect()->route('loans.index')

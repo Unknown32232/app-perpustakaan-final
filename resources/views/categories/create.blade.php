@@ -3,24 +3,28 @@
 @section('title', 'Tambah Kategori')
 
 @section('content')
-    <h1>Tambah Kategori</h1>
-    <p><a href="{{ route('categories.index') }}">&larr; Kembali ke daftar kategori</a></p>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="margin: 0;">Tambah Kategori</h1>
+        <a href="{{ route('categories.index') }}" class="btn btn-secondary">&larr; Kembali ke Daftar</a>
+    </div>
 
-    <form action="{{ route('categories.store') }}" method="POST">
-        @csrf
+    <div style="background: #fff; padding: 32px; border-radius: 8px; border: 1px solid #e5e7eb; max-width: 600px;">
+        <form action="{{ route('categories.store') }}" method="POST">
+            @csrf
 
-        <label for="nama_kategori">Nama Kategori</label>
-        <input type="text" name="nama_kategori" id="nama_kategori" value="{{ old('nama_kategori') }}">
-        @error('nama_kategori')
-            <div class="error">{{ $message }}</div>
-        @enderror
+            <div style="margin-bottom: 16px;">
+                <label for="nama_kategori">Nama Kategori</label>
+                <input type="text" name="nama_kategori" id="nama_kategori" value="{{ old('nama_kategori') }}" placeholder="Contoh: Fiksi, Sains, Sejarah">
+                @error('nama_kategori') <div class="error">{{ $message }}</div> @enderror
+            </div>
 
-        <label for="deskripsi">Deskripsi (opsional)</label>
-        <textarea name="deskripsi" id="deskripsi" rows="4">{{ old('deskripsi') }}</textarea>
-        @error('deskripsi')
-            <div class="error">{{ $message }}</div>
-        @enderror
-        <br>
-        <button type="submit" class="btn">Simpan</button>
-    </form>
+            <div style="margin-bottom: 24px;">
+                <label for="deskripsi">Deskripsi (Opsional)</label>
+                <textarea name="deskripsi" id="deskripsi" rows="4" placeholder="Jelaskan secara singkat tentang kategori ini..." style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: inherit; resize: vertical;">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi') <div class="error">{{ $message }}</div> @enderror
+            </div>
+
+            <button type="submit" class="btn">Simpan Kategori</button>
+        </form>
+    </div>
 @endsection

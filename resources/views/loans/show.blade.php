@@ -1,73 +1,71 @@
-{{-- File: resources/views/loans/show.blade.php --}}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Detail Peminjaman</title>
-    <style>
-        body { font-family: sans-serif; margin: 40px; max-width: 600px; }
-        table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-        th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
-        .info th { width: 160px; background: #f3f4f6; }
-    </style>
-</head>
-<body>
-    <h1>Detail Peminjaman</h1>
-    <p><a href="{{ route('loans.index') }}">&larr; Kembali ke daftar peminjaman</a></p>
+@extends('layouts.app')
 
-    <table class="info">
-        <tr>
-            <th>Anggota</th>
-            <td>{{ $loan['member']['nama'] }} ({{ $loan['member']['nim'] }})</td>
-        </tr>
-        <tr>
-            <th>Petugas</th>
-            <td>{{ $loan['user']['name'] }}</td>
-        </tr>
-        <tr>
-            <th>Tanggal Pinjam</th>
-            <td>{{ $loan['tanggal_pinjam'] }}</td>
-        </tr>
-        <tr>
-            <th>Tanggal Kembali</th>
-            <td>{{ $loan['tanggal_kembali'] }}</td>
-        </tr>
-        <tr>
-            <th>Tanggal Dikembalikan</th>
-            <td>{{ $loan['tanggal_dikembalikan'] ?? '-' }}</td>
-        </tr>
-        <tr>
-        <th>Status</th>
-        <td>
-            @php
-                $badgeClass = match($loan['status']) {
-                    'dikembalikan' => 'badge-dikembalikan',
-                    'dipinjam' => 'badge-dipinjam',
-                    'terlambat' => 'badge-terlambat',
-                    default => 'badge-dipinjam',
-                };
-            @endphp
-            <span class="badge {{ $badgeClass }}">{{ ucfirst($loan['status']) }}</span>
-        </td>
-        </tr>
-    </table>
+@section('title', 'Detail Peminjaman')
 
-    <h2>Buku yang Dipinjam</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Judul</th>
-                <th>Penulis</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($loan['loanItems'] as $item)
+@section('content')
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="margin: 0;">Detail Peminjaman</h1>
+        <a href="{{ route('loans.index') }}" class="btn btn-secondary">&larr; Kembali ke Daftar</a>
+    </div>
+
+    <div style="background: #fff; padding: 32px; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 32px;">
+        <table style="margin-top: 0; border: none; box-shadow: none;">
+            <tbody>
                 <tr>
-                    <td>{{ $item['book']['judul'] }}</td>
-                    <td>{{ $item['book']['penulis'] }}</td>
+                    <td style="width: 30%; background: #f8fafc; font-weight: bold; border: none; border-bottom: 1px solid #e5e7eb;">Anggota</td>
+                    <td style="border: none; border-bottom: 1px solid #e5e7eb;">{{ $loan['member']['nama'] }} ({{ $loan['member']['nim'] }})</td>
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
-</body>
-</html>
+                <tr>
+                    <td style="background: #f8fafc; font-weight: bold; border: none; border-bottom: 1px solid #e5e7eb;">Petugas</td>
+                    <td style="border: none; border-bottom: 1px solid #e5e7eb;">{{ $loan['user']['name'] }}</td>
+                </tr>
+                <tr>
+                    <td style="background: #f8fafc; font-weight: bold; border: none; border-bottom: 1px solid #e5e7eb;">Tanggal Pinjam</td>
+                    <td style="border: none; border-bottom: 1px solid #e5e7eb;">{{ $loan['tanggal_pinjam'] }}</td>
+                </tr>
+                <tr>
+                    <td style="background: #f8fafc; font-weight: bold; border: none; border-bottom: 1px solid #e5e7eb;">Tanggal Kembali</td>
+                    <td style="border: none; border-bottom: 1px solid #e5e7eb;">{{ $loan['tanggal_kembali'] }}</td>
+                </tr>
+                <tr>
+                    <td style="background: #f8fafc; font-weight: bold; border: none; border-bottom: 1px solid #e5e7eb;">Tanggal Dikembalikan</td>
+                    <td style="border: none; border-bottom: 1px solid #e5e7eb;">{{ $loan['tanggal_dikembalikan'] ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <td style="background: #f8fafc; font-weight: bold; border: none;">Status</td>
+                    <td style="border: none;">
+                        @php
+                            $badgeClass = match($loan['status']) {
+                                'dikembalikan' => 'badge-dikembalikan',
+                                'dipinjam' => 'badge-dipinjam',
+                                'terlambat' => 'badge-terlambat',
+                                default => 'badge-dipinjam',
+                            };
+                        @endphp
+                        <span class="badge {{ $badgeClass }}">{{ ucfirst($loan['status']) }}</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 style="font-size: 20px; margin-bottom: 12px;">Buku yang Dipinjam</h2>
+    <div style="background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb;">
+        <table style="margin-top: 0;">
+            <thead>
+                <tr>
+                    <th>Judul</th>
+                    <th>Penulis</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($loan['loanItems'] as $item)
+                    <tr>
+                        <td>{{ $item['book']['judul'] }}</td>
+                        <td>{{ $item['book']['penulis'] }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endsection

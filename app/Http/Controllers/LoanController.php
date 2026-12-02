@@ -6,6 +6,8 @@ use App\Models\Loan;
 use App\Models\Member;
 use App\Models\Book;
 use App\Models\User;
+use App\Services\LoanService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -51,7 +53,7 @@ class LoanController extends Controller
     }
 
     // File: app/Http/Controllers/LoanController.php
-    public function store(Request $request)
+    public function store(Request $request, LoanService $loans)
     {
         $validated = $request->validate([
             'member_id' => 'required|integer|exists:members,id',
@@ -61,17 +63,7 @@ class LoanController extends Controller
             'book_ids.*' => 'integer|exists:books,id',
         ]);
 
-        $loan = Loan::create([
-            'member_id' => $validated['member_id'],
-            'user_id' => auth()->id(),
-            'tanggal_pinjam' => $validated['tanggal_pinjam'],
-            'tanggal_kembali' => $validated['tanggal_kembali'],
-        ]);
-
-
-        foreach ($validated['book_ids'] as $bookId) {
-            $loan->loanItems()->create(['book_id' => $bookId]);
-        }
+        $loans->create($validated, auth()->id());
 
         return redirect()->route('loans.index')
             ->with('success', 'Transaksi peminjaman berhasil dibuat.');
@@ -91,7 +83,7 @@ class LoanController extends Controller
         return view('loans.edit', compact('loan'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id, LoanService $loans)
     {
         $loan = Loan::findOrFail($id);
 
@@ -103,37 +95,51 @@ class LoanController extends Controller
             'tanggal_kembali.after_or_equal' => 'Tanggal kembali tidak boleh sebelum tanggal pinjam.',
         ]);
 
+        if ($loan->status === 'dikembalikan') {
+            // Sudah dikembalikan: stok sudah balik, status tidak boleh diubah lagi
+            $validated['status'] = 'dikembalikan';
+        } elseif ($validated['status'] === 'dikembalikan') {
+            // Diubah jadi dikembalikan lewat form edit: wajib lewat service supaya stok bertambah
+            $loans->returnLoan($loan);
+            $loan->refresh();
+        }
+
         $loan->update($validated);
 
         return redirect()->route('loans.index')
             ->with('success', 'Transaksi peminjaman berhasil diperbarui.');
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id, LoanService $loans)
     {
         $loan = Loan::findOrFail($id);
-        $loan->loanItems()->delete();
-        $loan->delete();
+
+        DB::transaction(function () use ($loan, $loans) {
+            $loans->returnLoan($loan);        // kembalikan stok kalau belum dikembalikan
+            $loan->loanItems()->delete();
+            $loan->delete();
+        });
 
         return redirect()->route('loans.index')
             ->with('success', 'Transaksi peminjaman berhasil dihapus.');
     }
 
-    public function kembalikan(string $id)
+    public function kembalikan(string $id, LoanService $loans)
     {
         $loan = Loan::findOrFail($id);
 
-        if ($loan->status !== 'dipinjam') {
+        if ($loan->status === 'dikembalikan') {
             return redirect()->route('loans.index')
                 ->with('success', 'Transaksi ini sudah dikembalikan sebelumnya.');
         }
 
-        $loan->update([
-            'status' => 'dikembalikan',
-            'tanggal_dikembalikan' => now()->toDateString(),
-        ]);
+        $loan = $loans->returnLoan($loan);
+        $fine = $loan->fine;
 
-        return redirect()->route('loans.index')
-            ->with('success', 'Buku berhasil dikembalikan.');
+        $pesan = $fine
+            ? "Buku dikembalikan. Terlambat {$fine->jumlah_hari} hari, denda Rp ".number_format($fine->total, 0, ',', '.').'.'
+            : 'Buku berhasil dikembalikan.';
+
+        return redirect()->route('loans.index')->with('success', $pesan);
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\FineController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -16,6 +17,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
 Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
+
+Route::get('/fines', [FineController::class, 'index'])->name('fines.index');
+Route::put('/fines/{fine}/bayar', [FineController::class, 'bayar'])->name('fines.bayar');
 
 // Protected
 Route::middleware(['auth'])->group(function () {

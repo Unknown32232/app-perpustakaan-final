@@ -53,7 +53,7 @@
                         @if ($loan['status'] === 'dipinjam')
                             <form class="inline" action="{{ route('loans.kembalikan', $loan['id']) }}" method="POST">
                                 @csrf
-                                @method('PATCH')
+                                @method('PUT')
                                 <button type="submit" onclick="return confirm('Yakin kembalikan buku ini?')">Kembalikan</button>
                             </form>
                             |
